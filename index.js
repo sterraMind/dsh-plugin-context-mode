@@ -1,5 +1,4 @@
 import path from "node:path";
-import os from "node:os";
 import { createRequire } from "node:module";
 import { ContextModeStore } from "./lib/store.js";
 import { createTools } from "./lib/tools.js";
@@ -12,11 +11,16 @@ import {
 
 export const name = "dsh-plugin-context-mode";
 
-// Schemastery loader with fallback
-let ConfigSchema = null;
+// Schemastery loader. Resolve it from this plugin's own installation: the
+// require chain walks up from this file to the profile's node_modules, where
+// the profile-installed bundle lives. Never guess a path from $DSH_PROFILE_DIR
+// (dsh docs: bundled packages resolve from the dsh installation, profile
+// bundles from the profile). When schemastery is unavailable, Config stays
+// undefined — the Loader reads an absent Config as "no config schema", while a
+// null Config crashes the host in SyncedConfigPublisher.refresh ('toJSON' in null).
+let ConfigSchema;
 try {
-  const profileDir = process.env.DSH_PROFILE_DIR || path.join(os.homedir(), ".dsh", "profiles", "web");
-  const req = createRequire(path.join(profileDir, "package.json"));
+  const req = createRequire(import.meta.url);
   const z = req("@deepseek-ai/schemastery");
   if (z && typeof z.object === "function") {
     ConfigSchema = z.object({
@@ -28,7 +32,7 @@ try {
     });
   }
 } catch {
-  // Plain config fallback
+  // Schemastery not installed in this profile: run without a config schema
 }
 
 export const Config = ConfigSchema;

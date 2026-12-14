@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-context-mode",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Native DSH plugin for context-mode: SQLite FTS5 indexing, bounded execution, and context window protection",
   "type": "module",
   "license": "MIT",
@@ -47,6 +47,9 @@
     "CONTRIBUTING.md",
     "screenshots.json"
   ],
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "^3.20.0"
+  },
   "publishConfig": {
     "access": "public"
   },

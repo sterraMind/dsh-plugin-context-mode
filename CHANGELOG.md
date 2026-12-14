@@ -2,6 +2,13 @@
 
 All notable changes to `dsh-plugin-context-mode` will be documented in this file.
 
+## [1.0.3] - 2026-12-14
+
+### Fixed
+- Resolve `@deepseek-ai/schemastery` from the plugin's own installation (the require chain walks up from `index.js` to the profile's `node_modules`) instead of guessing a path from `$DSH_PROFILE_DIR`. In the dsh host process that variable is unset, so the loader fell back to a nonexistent `~/.dsh/profiles/web` and left `Config` as `null`, which crashed the host in `SyncedConfigPublisher.refresh` (`'toJSON' in null`).
+- Declared `@deepseek-ai/schemastery` as a peer dependency, matching how other dsh plugins depend on it.
+- When schemastery is unavailable, `Config` is now left undefined instead of null, so the host treats the plugin as having no config schema instead of failing to load.
+
 ## [1.0.2] - 2026-11-10
 
 ### Security & Hardening
